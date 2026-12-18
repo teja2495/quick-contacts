@@ -137,8 +137,14 @@ object WhatsAppActions {
     ): Boolean {
         if (!PhoneNumberUtils.isValidPhoneNumber(phoneNumber)) return false
         val dataId = resolveWhatsAppDataId(context, phoneNumber, WHATSAPP_VOICE_CALL_MIME)
+        // The chat replaces the error toast when there is a fallback
+        val callErrorToast = if (onChatFallback == null) onShowToast else null
         if (dataId != null) {
-            return openWhatsAppCall(context, dataId, onShowToast)
+            val stopWatching = onChatFallback?.let { openChat ->
+                WhatsAppCallFallback.watch(context) { openChat(context, phoneNumber) }
+            }
+            if (openWhatsAppCall(context, dataId, callErrorToast)) return true
+            stopWatching?.invoke()
         }
         onChatFallback?.invoke(context, phoneNumber)
         return false
@@ -185,8 +191,14 @@ object WhatsAppActions {
     ): Boolean {
         if (!PhoneNumberUtils.isValidPhoneNumber(phoneNumber)) return false
         val dataId = resolveWhatsAppDataId(context, phoneNumber, WHATSAPP_VIDEO_CALL_MIME)
+        // The chat replaces the error toast when there is a fallback
+        val callErrorToast = if (onChatFallback == null) onShowToast else null
         if (dataId != null) {
-            return openWhatsAppVideoCall(context, dataId, onShowToast)
+            val stopWatching = onChatFallback?.let { openChat ->
+                WhatsAppCallFallback.watch(context) { openChat(context, phoneNumber) }
+            }
+            if (openWhatsAppVideoCall(context, dataId, callErrorToast)) return true
+            stopWatching?.invoke()
         }
         onChatFallback?.invoke(context, phoneNumber)
         return false

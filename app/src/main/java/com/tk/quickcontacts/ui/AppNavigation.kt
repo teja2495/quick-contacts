@@ -277,6 +277,7 @@ fun AppNavigation(viewModel: ContactsViewModel) {
     val searchQuery by viewModel.searchQuery.collectAsState()
     val customActionPreferences by viewModel.customActionPreferences.collectAsState()
     val isRecentCallsVisible by viewModel.isRecentCallsVisible.collectAsState()
+    val recentCallsCount by viewModel.recentCallsCount.collectAsState()
     val defaultMessagingApp by viewModel.defaultMessagingApp.collectAsState()
     val availableMessagingApps by viewModel.availableMessagingApps.collectAsState()
     val availableActions by viewModel.availableActions.collectAsState()
@@ -747,6 +748,7 @@ fun AppNavigation(viewModel: ContactsViewModel) {
                                 RecentCallsSection(
                                     recentCalls = recentCalls,
                                     expandedRecentCalls = allRecentCalls,
+                                    collapsedCount = recentCallsCount,
                                     onContactClick = { contact ->
                                         viewModel.makePhoneCall(context, contact.phoneNumber)
                                     },

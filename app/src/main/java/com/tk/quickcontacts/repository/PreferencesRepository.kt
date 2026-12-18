@@ -9,6 +9,7 @@ import com.google.gson.reflect.TypeToken
 import com.tk.quickcontacts.Contact
 import com.tk.quickcontacts.models.CustomActions
 import com.tk.quickcontacts.models.MessagingApp
+import com.tk.quickcontacts.models.RecentCallsCount
 import com.tk.quickcontacts.utils.ContactUtils
 
 class PreferencesRepository(context: Context) {
@@ -255,6 +256,14 @@ class PreferencesRepository(context: Context) {
 
     fun loadWhatsAppRecentCallsEnabled(): Boolean =
         sharedPreferences.getBoolean("whatsapp_recent_calls_enabled", false)
+
+    fun saveRecentCallsCount(count: Int) {
+        sharedPreferences.edit().putInt("recent_calls_count", count).apply()
+    }
+
+    fun loadRecentCallsCount(): Int =
+        sharedPreferences.getInt("recent_calls_count", RecentCallsCount.DEFAULT)
+            .coerceIn(RecentCallsCount.MIN, RecentCallsCount.MAX)
     
     // Direct dial setting
     fun saveDirectDialEnabled(isEnabled: Boolean) {

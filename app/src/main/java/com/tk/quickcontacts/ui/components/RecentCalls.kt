@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tk.quickcontacts.Contact
 import com.tk.quickcontacts.models.MessagingApp
+import com.tk.quickcontacts.models.RecentCallsCount
 import com.tk.quickcontacts.ui.theme.ExpressiveMotion
 import com.tk.quickcontacts.ui.theme.SegmentedList
 import kotlinx.coroutines.delay
@@ -49,13 +50,14 @@ fun RecentCallsSection(
     onDismissRecentCallsHint: () -> Unit = {},
     getLastShownPhoneNumber: (String) -> String? = { null },
     setLastShownPhoneNumber: (String, String) -> Unit = { _, _ -> },
-    expandedRecentCalls: List<Contact> = recentCalls
+    expandedRecentCalls: List<Contact> = recentCalls,
+    collapsedCount: Int = RecentCallsCount.DEFAULT
 ) {
     // Each state keeps its own list so the outgoing content doesn't swap data
     // mid-transition (which is what made the old animation jump).
-    val collapsedCalls = remember(recentCalls) { recentCalls.take(COLLAPSED_COUNT) }
+    val collapsedCalls = remember(recentCalls, collapsedCount) { recentCalls.take(collapsedCount) }
     val allCalls = expandedRecentCalls.ifEmpty { recentCalls }
-    val canExpand = allCalls.size > COLLAPSED_COUNT || recentCalls.size > COLLAPSED_COUNT
+    val canExpand = allCalls.size > collapsedCount || recentCalls.size > collapsedCount
 
     if (collapsedCalls.isEmpty() && allCalls.isEmpty()) return
 
@@ -164,8 +166,6 @@ fun RecentCallsSection(
         }
     }
 }
-
-private const val COLLAPSED_COUNT = 2
 
 @Composable
 private fun rememberRecentCallsTimestampNow(recentCalls: List<Contact>): State<Long> {

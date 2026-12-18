@@ -11,6 +11,7 @@
     <string name="title_empty_quick_list">Empty Quick List</string>
     <string name="title_default_messaging_app">Default Messaging App</string>
     <string name="title_show_recent_calls">Show Recent Calls</string>
+    <string name="settings_recent_calls_count_title">Number of recent calls</string>
     <string name="title_editing_quick_list">Editing Quick List...</string>
     <string name="title_select_phone_number">Select Phone Number</string>
     <string name="title_change_actions">Change Actions</string>

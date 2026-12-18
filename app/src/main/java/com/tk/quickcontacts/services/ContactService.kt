@@ -576,7 +576,18 @@ class ContactService {
 
         return (regularCalls + whatsappCalls)
             .sortedByDescending { it.callTimestamp ?: Long.MIN_VALUE }
+            .distinctBy { recentCallPersonKey(it) }
             .take(RECENT_CALLS_LIMIT)
+    }
+
+    /** Unsaved callers get different generated IDs per call source, so they are matched by number instead. */
+    private fun recentCallPersonKey(contact: Contact): String {
+        val isUnsavedCaller = contact.id.startsWith("call_history_") || contact.id.startsWith("whatsapp_call_")
+        return if (isUnsavedCaller) {
+            "number:${PhoneNumberUtils.normalizePhoneNumber(contact.phoneNumber)}"
+        } else {
+            "contact:${contact.id}"
+        }
     }
 
     private fun aggregateRowsToContacts(rows: List<SearchRow>): List<Contact> {

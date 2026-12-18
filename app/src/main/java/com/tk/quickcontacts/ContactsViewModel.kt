@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tk.quickcontacts.models.CustomActions
 import com.tk.quickcontacts.models.MessagingApp
+import com.tk.quickcontacts.models.RecentCallsCount
 import com.tk.quickcontacts.repository.PreferencesRepository
 import com.tk.quickcontacts.ui.components.QuickContactActionSlot
 import com.tk.quickcontacts.ui.components.resolveQuickContactActions
@@ -122,6 +123,9 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
     // Settings preferences
     private val _isRecentCallsVisible = MutableStateFlow(true)
     val isRecentCallsVisible: StateFlow<Boolean> = _isRecentCallsVisible.asStateFlow()
+
+    private val _recentCallsCount = MutableStateFlow(RecentCallsCount.DEFAULT)
+    val recentCallsCount: StateFlow<Int> = _recentCallsCount.asStateFlow()
 
     private val _isWhatsAppRecentCallsEnabled = MutableStateFlow(false)
     val isWhatsAppRecentCallsEnabled: StateFlow<Boolean> = _isWhatsAppRecentCallsEnabled.asStateFlow()
@@ -602,6 +606,7 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
         _defaultMessagingApp.value = defaultMessagingApp
         _isDirectDialEnabled.value = preferencesRepository.loadDirectDialEnabled()
         _isWhatsAppRecentCallsEnabled.value = preferencesRepository.loadWhatsAppRecentCallsEnabled()
+        _recentCallsCount.value = preferencesRepository.loadRecentCallsCount()
     }
 
     private fun saveSettings() {
@@ -665,6 +670,13 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
     fun enableRecentCallsVisibility() {
         _isRecentCallsVisible.value = true
         saveSettings()
+    }
+
+    fun setRecentCallsCount(count: Int) {
+        val validCount = count.coerceIn(RecentCallsCount.MIN, RecentCallsCount.MAX)
+        if (validCount == _recentCallsCount.value) return
+        _recentCallsCount.value = validCount
+        preferencesRepository.saveRecentCallsCount(validCount)
     }
 
     fun setWhatsAppRecentCallsEnabled(isEnabled: Boolean) {
@@ -1182,8 +1194,8 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
                 _recentCalls.value = validRecentCalls
                 _cachedRecentCalls.value = validRecentCalls
                 
-                // Save the first two recent calls to local storage
-                saveFirstTwoRecentCalls(validRecentCalls)
+                // Save the first few recent calls to local storage
+                saveFirstRecentCalls(validRecentCalls)
                 
                 filterContacts()
                 
@@ -1324,13 +1336,14 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
         }
     }
     
-    private fun saveFirstTwoRecentCalls(recentCalls: List<Contact>) {
+    private fun saveFirstRecentCalls(recentCalls: List<Contact>) {
         try {
-            val firstTwoCalls = recentCalls.take(2)
-            android.util.Log.d("ContactsViewModel", "Saving first ${firstTwoCalls.size} recent calls to local storage")
-            preferencesRepository.saveRecentCalls(firstTwoCalls)
+            // Save the most the home screen can show, so raising the count works on the next launch
+            val firstCalls = recentCalls.take(RecentCallsCount.MAX)
+            android.util.Log.d("ContactsViewModel", "Saving first ${firstCalls.size} recent calls to local storage")
+            preferencesRepository.saveRecentCalls(firstCalls)
         } catch (e: Exception) {
-            android.util.Log.e("ContactsViewModel", "Error saving first two recent calls", e)
+            android.util.Log.e("ContactsViewModel", "Error saving first recent calls", e)
         }
     }
     

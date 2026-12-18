@@ -56,6 +56,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -65,9 +67,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.tk.quickcontacts.ContactsViewModel
 import com.tk.quickcontacts.BuildConfig
 import com.tk.quickcontacts.models.MessagingApp
+import com.tk.quickcontacts.models.RecentCallsCount
 import com.tk.quickcontacts.R
 import com.tk.quickcontacts.services.WhatsAppCallNotificationListener
 
@@ -110,6 +114,7 @@ fun SettingsScreen(
     val context = LocalContext.current
 
     val isRecentCallsVisible by viewModel.isRecentCallsVisible.collectAsState()
+    val recentCallsCount by viewModel.recentCallsCount.collectAsState()
     val isWhatsAppRecentCallsEnabled by viewModel.isWhatsAppRecentCallsEnabled.collectAsState()
     val isDirectDialEnabled by viewModel.isDirectDialEnabled.collectAsState()
     val defaultMessagingApp by viewModel.defaultMessagingApp.collectAsState()
@@ -255,6 +260,15 @@ fun SettingsScreen(
                                     viewModel.toggleRecentCallsVisibility()
                                 }
                             }
+                        )
+                    }
+                    if (isRecentCallsVisible && hasCallLogPermission) add { shape ->
+                        SettingSliderRow(
+                            title = stringResource(R.string.settings_recent_calls_count_title),
+                            value = recentCallsCount,
+                            valueRange = RecentCallsCount.MIN..RecentCallsCount.MAX,
+                            shape = shape,
+                            onValueChange = viewModel::setRecentCallsCount
                         )
                     }
                     if (isRecentCallsVisible && BuildConfig.ENABLE_WHATSAPP_RECENT_CALLS) add { shape ->
@@ -766,6 +780,47 @@ private fun SettingToggleRow(
                     )
                 }
             } else null
+        )
+    }
+}
+
+@Composable
+private fun SettingSliderRow(
+    title: String,
+    value: Int,
+    valueRange: IntRange,
+    shape: Shape,
+    onValueChange: (Int) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = value.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { onValueChange(it.roundToInt()) },
+            valueRange = valueRange.first.toFloat()..valueRange.last.toFloat(),
+            steps = valueRange.last - valueRange.first - 1,
+            modifier = Modifier.semantics { contentDescription = title }
         )
     }
 }

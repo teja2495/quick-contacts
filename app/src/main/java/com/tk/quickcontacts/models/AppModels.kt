@@ -23,3 +23,10 @@ data class CustomActions(
     @Expose
     val secondButtonLongPressAction: String? = null
 )
+
+/** How many recent calls the home screen shows before the list is expanded. */
+object RecentCallsCount {
+    const val MIN = 1
+    const val MAX = 5
+    const val DEFAULT = 2
+}
